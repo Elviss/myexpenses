@@ -1,13 +1,304 @@
+const iconPaths = {
+  wallet:
+    "M3 8l12-4 2 4M5 8h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Zm16 5h-5v4h5",
+  search: "m21 21-5-5m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z",
+  plus: "M12 5v14M5 12h14",
+  list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  tag: "M21 4v8l-9 9a2 2 0 0 1-3 0l-6-6a2 2 0 0 1 0-3l9-9h8a1 1 0 0 1 1 1Zm-5 4h.01",
+  calendar:
+    "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-2v4m10-4v4M3 10h18",
+  save: "M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 0v6h10V3M7 21v-8h10v8",
+  filter: "M3 4h18l-7 8v6l-4 2v-8Z",
+  edit: "m14 6 4 4M4 20l1-5L16 4a2.8 2.8 0 0 1 4 4L9 19Z",
+  trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
+};
+
+function Icon({
+  name,
+  className = "size-5",
+}: {
+  name: keyof typeof iconPaths;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={iconPaths[name]} />
+    </svg>
+  );
+}
+
+const categories = {
+  Alimentação: { total: "420,00", dot: "bg-emerald-400", badge: "bg-green-100 text-green-900" },
+  Moradia: { total: "900,00", dot: "bg-blue-500", badge: "bg-blue-100 text-blue-950" },
+  Transporte: { total: "180,00", dot: "bg-yellow-400", badge: "bg-amber-100 text-amber-950" },
+  Lazer: { total: "120,00", dot: "bg-violet-500", badge: "bg-purple-100 text-purple-950" },
+  Outros: { total: "222,90", dot: "bg-slate-400", badge: "bg-slate-100 text-slate-900" },
+};
+
+const expenses = [
+  ["Mercado", "Alimentação", "10/01/2025", "420,00"],
+  ["Aluguel", "Moradia", "05/01/2025", "900,00"],
+  ["Uber", "Transporte", "12/01/2025", "180,00"],
+  ["Restaurante", "Alimentação", "15/01/2025", "120,00"],
+  ["Cinema", "Lazer", "20/01/2025", "120,00"],
+] as const;
+
+const summary = [
+  { label: "Total do mês", value: "R$ 1.842,90", icon: "wallet" },
+  { label: "Quantidade de despesas", value: "12", icon: "list" },
+  { label: "Maior categoria", value: "Moradia", icon: "tag" },
+] as const;
+
+const panel = "rounded-2xl border border-slate-200 bg-white shadow-md shadow-slate-200/60";
+const field =
+  "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-normal placeholder:text-slate-500";
+const primary =
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 font-semibold whitespace-nowrap text-white";
 
 export default function Expenses() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-9 lg:px-12">
+          <div className="flex items-center gap-4">
+            <span className="grid size-13 place-items-center rounded-xl bg-blue-600 text-white">
+              <Icon name="wallet" className="size-9" />
+            </span>
+            <div>
+              <h1 className="text-3xl leading-tight font-extrabold tracking-tight">ExpenseLog</h1>
+              <p className="text-slate-600">Controle simples de despesas</p>
+            </div>
+          </div>
+          <div className="flex w-full flex-wrap items-center gap-4 sm:w-auto">
+            <div className="relative min-w-40 flex-1 sm:w-64 xl:w-80">
+              <Icon
+                  name="search"
+                  className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
+              />
+              <input
+                  type="search"
+                  aria-label="Buscar despesa no cabeçalho"
+                  placeholder="Buscar despesa..."
+                  className={field + " pl-10"}
+              />
+            </div>
+            <button type="button" className={primary}>
+              <Icon name="plus" /> Nova despesa
+            </button>
+          </div>
+        </div>
 
       </header>
 
       <main className="mx-auto grid max-w-[1600px] gap-6 px-5 py-6 sm:px-12 lg:grid-cols-3">
+        <dl className="grid gap-5 sm:grid-cols-3 lg:col-span-3">
+          {summary.map(({ label, value, icon }) => (
+            <div key={label} className={panel + " flex items-center gap-5 px-6 py-5"}>
+              <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600">
+                <Icon name={icon} className="size-8" />
+              </span>
+              <div>
+                <dt className="text-slate-600">{label}</dt>
+                <dd className="text-2xl font-extrabold tracking-tight xl:text-3xl">{value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
 
+        <section aria-labelledby="expense-editor" className={panel + " p-6 lg:col-span-2"}>
+          <h2 id="expense-editor" className="mb-3 text-2xl font-extrabold tracking-tight">
+            Adicionar / Editar despesa
+          </h2>
+          <div className="grid gap-x-6 gap-y-4 sm:grid-cols-[1.35fr_1fr]">
+            <label className="grid gap-1 font-semibold">
+              Descrição
+              <input className={field} placeholder="Ex.: Mercado, Uber..." />
+            </label>
+            <label className="grid gap-1 font-semibold">
+              Valor
+              <span className="flex rounded-lg border border-slate-300">
+                <span className="rounded-l-lg bg-slate-100 px-4 py-2 text-sm font-normal text-slate-600">
+                  R$
+                </span>
+                <input
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  className="min-w-0 flex-1 rounded-r-lg px-3 py-2 text-sm font-normal"
+                />
+              </span>
+            </label>
+            <label className="grid gap-1 font-semibold">
+              Categoria
+              <select className={field} defaultValue="">
+                <option value="" disabled>
+                  Selecione uma categoria
+                </option>
+                {Object.keys(categories).map((category) => (
+                  <option key={category}>{category}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1 font-semibold">
+              Data
+              <span className="relative">
+                <Icon
+                  name="calendar"
+                  className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
+                />
+                <input placeholder="dd/mm/aaaa" className={field + " pl-10"} />
+              </span>
+            </label>
+            <label className="grid gap-1 sm:col-span-2">
+              <span>
+                <strong className="font-semibold">Observação</strong> (opcional)
+              </span>
+              <textarea
+                rows={2}
+                placeholder="Adicione uma observação..."
+                className={field + " min-h-18"}
+              />
+            </label>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-4">
+            <button type="button" className={primary + " px-7"}>
+              <Icon name="save" /> Salvar
+            </button>
+            <button type="button" className="rounded-lg bg-slate-100 px-8 py-2 font-semibold">
+              Cancelar
+            </button>
+          </div>
+        </section>
+
+        <section aria-labelledby="category-totals" className={panel + " flex flex-col p-5"}>
+          <h2 id="category-totals" className="mb-4 text-2xl font-extrabold tracking-tight">
+            Totais por categoria
+          </h2>
+          <dl className="divide-y divide-slate-200">
+            {Object.entries(categories).map(([category, { total, dot }]) => (
+              <div key={category} className="flex items-center justify-between gap-3 px-2 py-3">
+                <dt className="flex items-center gap-4">
+                  <span className={"size-5 rounded-full " + dot} />
+                  {category}
+                </dt>
+                <dd className="whitespace-nowrap tabular-nums">R$ {total}</dd>
+              </div>
+            ))}
+          </dl>
+          <dl className="mt-auto border-t border-slate-300 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl bg-blue-100 px-4 py-3 text-lg font-bold text-blue-950">
+              <dt>Total do mês</dt>
+              <dd className="text-blue-700">R$ 1.842,90</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="expense-list" className={panel + " px-5 pt-3 pb-5 lg:col-span-2"}>
+          <h2 id="expense-list" className="mb-4 text-2xl font-extrabold tracking-tight">
+            Lista de despesas
+          </h2>
+          <div className="mb-4 grid gap-3 sm:grid-cols-[1.4fr_0.85fr_1fr_auto]">
+            <div className="relative">
+              <Icon
+                name="search"
+                className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
+              />
+              <input
+                type="search"
+                aria-label="Buscar na lista de despesas"
+                placeholder="Buscar despesa"
+                className={field + " pl-10"}
+              />
+            </div>
+            <select aria-label="Filtrar por categoria" defaultValue="" className={field}>
+              <option value="">Categoria</option>
+              {Object.keys(categories).map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+            <div className="relative">
+              <Icon
+                name="calendar"
+                className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
+              />
+              <select aria-label="Filtrar por período" className={field + " pl-10"}>
+                <option>Período</option>
+              </select>
+            </div>
+            <button type="button" className={primary}>
+              <Icon name="filter" /> Filtrar
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="bg-slate-100">
+                <tr>
+                  <th scope="col" className="rounded-l-lg px-3 py-2">
+                    Descrição
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Categoria
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Data
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Valor
+                  </th>
+                  <th scope="col" className="rounded-r-lg px-3 py-2 text-center">
+                    Ações
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {expenses.map(([description, category, date, value]) => (
+                  <tr key={description} className="border-b border-slate-200">
+                    <td className="px-3 py-2">{description}</td>
+                    <td className="px-3 py-2">
+                      <span
+                        className={
+                          "rounded-full px-4 py-1 text-xs font-medium " + categories[category].badge
+                        }
+                      >
+                        {category}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 tabular-nums">{date}</td>
+                    <td className="px-3 py-2 font-bold whitespace-nowrap tabular-nums">
+                      R$ {value}
+                    </td>
+                    <td className="px-3 py-1.5">
+                      <div className="flex justify-center gap-2">
+                        <button
+                          type="button"
+                          aria-label={"Editar " + description}
+                          className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-blue-700"
+                        >
+                          <Icon name="edit" className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={"Excluir " + description}
+                          className="rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-red-600"
+                        >
+                          <Icon name="trash" className="size-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
   );
