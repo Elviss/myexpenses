@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
 use crate::models::expense::Expense;
@@ -10,12 +11,22 @@ pub async fn show() -> laravel::Result<Page> {
             |expense| expense.get_amount()
         ).sum::<Decimal>();
 
-    let quantity = &expenses.len();
     let quantity = expenses.len();
 
-    let highest_category = &expenses.iter()
-        .max_by_key(|expense| expense.get_amount())
-        .map(|expense| expense.get_category().as_str())
+    let mut total_by_category = HashMap::<&str, Decimal>::new();
+
+    for expense in &expenses {
+        *total_by_category
+            .entry(expense.category.as_str())
+            .or_default() += &expense.amount;
+    }
+
+    let highest_category = total_by_category
+        .iter()
+        .max_by(|(category_a, total_a), (category_b, total_b)| {
+            total_a.cmp(total_b).then_with(|| category_b.cmp(category_a))
+        })
+        .map(|(&category, _)| category)
         .unwrap_or_default();
 
     Ok(inertia::render(
@@ -25,6 +36,7 @@ pub async fn show() -> laravel::Result<Page> {
             total_amount => total_amount,
             quantity => quantity,
             highest_category => highest_category,
+            total_by_category => total_by_category,
         }
     ))
 }

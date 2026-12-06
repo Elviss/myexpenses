@@ -73,20 +73,35 @@ interface Props {
   total_amount: string,
   quantity: string,
   highest_category: string,
+  total_by_category: Record<string, string | undefined>,
 }
 
-export default function Expenses({ expenses, total_amount, quantity, highest_category }: Props) {
+const formatted_currency = (value: string|number) => new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format(Number(value));
 
-  const formatted_total = new Intl.NumberFormat('pt-BR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(total_amount));
+export default function Expenses({ expenses, total_amount, quantity, highest_category, total_by_category }: Props) {
 
   const summary = [
-    { label: "Total do mês", value: `R$ ${formatted_total}`, icon: "wallet" },
+    { label: "Total do mês", value: `R$ ${formatted_currency(total_amount)}`, icon: "wallet" },
     { label: "Quantidade de despesas", value: quantity, icon: "list" },
     { label: "Maior categoria", value: highest_category, icon: "tag" },
   ] as const;
+
+  const categories = {
+    "Alimentação": { total: `${total_by_category['Alimentação'] ?? "0"}`, dot: "bg-emerald-400", badge: "bg-green-100 text-green-900" },
+    Moradia: { total: `${total_by_category['Moradia'] ?? "0"}`, dot: "bg-blue-500", badge: "bg-blue-100 text-blue-950" },
+    Transporte: { total: `${total_by_category['Transporte'] ?? "0"}`, dot: "bg-yellow-400", badge: "bg-amber-100 text-amber-950" },
+    Lazer: { total: `${total_by_category['Lazer'] ?? "0"}`, dot: "bg-violet-500", badge: "bg-purple-100 text-purple-950" },
+    Outros: { total: `${total_by_category['Outros'] ?? "0"}`, dot: "bg-slate-400", badge: "bg-slate-100 text-slate-900" },
+  };
+
+  const totalAmountMonth = Object.values(categories)
+      .reduce(
+          (acc, category) => acc + Number(category.total)
+          , 0
+      );
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
@@ -212,14 +227,14 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                   <span className={"size-5 rounded-full " + dot} />
                   {category}
                 </dt>
-                <dd className="whitespace-nowrap tabular-nums">R$ {total}</dd>
+                <dd className="whitespace-nowrap tabular-nums">R$ {formatted_currency(total)}</dd>
               </div>
             ))}
           </dl>
           <dl className="mt-auto border-t border-slate-300 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl bg-blue-100 px-4 py-3 text-lg font-bold text-blue-950">
               <dt>Total do mês</dt>
-              <dd className="text-blue-700">R$ 1.842,90</dd>
+              <dd className="text-blue-700">R$ {formatted_currency(totalAmountMonth)}</dd>
             </div>
           </dl>
         </section>
