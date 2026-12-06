@@ -71,10 +71,11 @@ const categoryStyles = new Map(Object.entries(categories));
 interface Props {
   expenses: Expense[],
   total_amount: string,
-  quantity: string
+  quantity: string,
+  highest_category: string,
 }
 
-export default function Expenses({ expenses, total_amount, quantity }: Props) {
+export default function Expenses({ expenses, total_amount, quantity, highest_category }: Props) {
 
   const formatted_total = new Intl.NumberFormat('pt-BR', {
     minimumFractionDigits: 2,
@@ -83,8 +84,8 @@ export default function Expenses({ expenses, total_amount, quantity }: Props) {
 
   const summary = [
     { label: "Total do mês", value: `R$ ${formatted_total}`, icon: "wallet" },
-    { label: "Quantidade de despesas", value: `${quantity}`, icon: "list" },
-    { label: "Maior categoria", value: "Moradia", icon: "tag" },
+    { label: "Quantidade de despesas", value: quantity, icon: "list" },
+    { label: "Maior categoria", value: highest_category, icon: "tag" },
   ] as const;
 
   return (
