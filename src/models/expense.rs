@@ -29,7 +29,7 @@ impl ExpenseFactory {
 }
 
 impl Expense {
-    pub(crate) fn get_total_amount(&self) -> &Decimal {
+    pub(crate) fn get_amount(&self) -> &Decimal {
         &self.amount
     }
 }
