@@ -1,7 +1,24 @@
 use std::collections::HashMap;
+use laravel::http::StatusCode;
 use laravel::inertia::{self, Page, props};
+use laravel::model::create;
 use laravel::numeric::Decimal;
+use laravel::time::civil::Date;
+use laravel::validation::Valid;
 use crate::models::expense::Expense;
+
+#[laravel::input(fills = Expense)]
+#[validate(anyone)]
+pub struct StoreExpense {
+    #[validate(required, max_length(255))]
+    description: String,
+    #[validate(required)]
+    amount: Decimal,
+    #[validate(required, one_of("Alimentação", "Transporte", "Moradia", "Lazer", "Outros"))]
+    category: String,
+    #[validate(required)]
+    expense_date: Date,
+}
 
 pub async fn show() -> laravel::Result<Page> {
     let expenses = Expense::all().await?;
@@ -39,4 +56,11 @@ pub async fn show() -> laravel::Result<Page> {
             total_by_category => total_by_category,
         }
     ))
+}
+
+pub async fn store(Valid(form): Valid<StoreExpense>) -> laravel::Result<StatusCode> {
+
+    create!(Expense { ..form }).await?;
+
+    Ok(StatusCode::CREATED)
 }

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { type FormEvent, useRef, useState } from "react";
 
 const iconPaths = {
   wallet:
@@ -69,6 +69,8 @@ const formatted_currency = (value: string|number) => new Intl.NumberFormat('pt-B
 
 export default function Expenses({ expenses, total_amount, quantity, highest_category, total_by_category }: Props) {
   const expenseForm = useRef<HTMLFormElement>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const summary = [
     { label: "Total do mês", value: `R$ ${formatted_currency(total_amount)}`, icon: "wallet" },
@@ -92,8 +94,42 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
           , 0
       );
 
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+
+    setSaving(true);
+    setSaveError("");
+    try {
+      const response = await fetch("/expenses", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+      });
+
+      if (!response.ok) {
+        setSaveError(`Não foi possível salvar a despesa.`);
+        return;
+      }
+
+      form.reset();
+      window.location.reload();
+    } catch {
+      setSaveError("Falha na conexão ao salvar a despesa.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function handleCancel() {
     expenseForm.current?.reset();
+    setSaveError("");
   }
 
   return (
@@ -149,66 +185,74 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
           <h2 id="expense-editor" className="mb-3 text-2xl font-extrabold tracking-tight">
             Adicionar / Editar despesa
           </h2>
-          <form action="#" id="expense-form" ref={expenseForm}>
-          <div className="grid gap-x-6 gap-y-4 sm:grid-cols-[1.35fr_1fr]">
-            <label className="grid gap-1 font-semibold">
-              Descrição
-              <input className={field} placeholder="Ex.: Mercado, Uber..." />
-            </label>
-            <label className="grid gap-1 font-semibold">
-              Valor
-              <span className="flex rounded-lg border border-slate-300">
-                <span className="rounded-l-lg bg-slate-100 px-4 py-2 text-sm font-normal text-slate-600">
-                  R$
+          <form id="expense-form" ref={expenseForm} onSubmit={handleSave}>
+            <fieldset disabled={saving} className="grid gap-x-6 gap-y-4 sm:grid-cols-[1.35fr_1fr]">
+              <label className="grid gap-1 font-semibold">
+                Descrição
+                <input name="description" className={field} placeholder="Ex.: Mercado, Uber..." />
+              </label>
+              <label className="grid gap-1 font-semibold">
+                Valor
+                <span className="flex rounded-lg border border-slate-300">
+                  <span className="rounded-l-lg bg-slate-100 px-4 py-2 text-sm font-normal text-slate-600">
+                    R$
+                  </span>
+                  <input
+                    name="amount"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    className="min-w-0 flex-1 rounded-r-lg px-3 py-2 text-sm font-normal"
+                  />
                 </span>
-                <input
-                  inputMode="decimal"
-                  placeholder="0,00"
-                  className="min-w-0 flex-1 rounded-r-lg px-3 py-2 text-sm font-normal"
+              </label>
+              <label className="grid gap-1 font-semibold">
+                Categoria
+                <select name="category" className={field} defaultValue="">
+                  <option value="" disabled>
+                    Selecione uma categoria
+                  </option>
+                  {Object.keys(categories).map((category) => (
+                    <option key={category}>{category}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-1 font-semibold">
+                Data
+                <span className="relative">
+                  <Icon
+                    name="calendar"
+                    className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
+                  />
+                  <input type="date" name="expense_date" placeholder="dd/mm/aaaa" className={field + " pl-10"} />
+                </span>
+              </label>
+              <label className="grid gap-1 sm:col-span-2">
+                <span>
+                  <strong className="font-semibold">Observação</strong> (opcional)
+                </span>
+                <textarea
+                  name="notes"
+                  rows={2}
+                  placeholder="Adicione uma observação..."
+                  className={field + " min-h-18"}
                 />
-              </span>
-            </label>
-            <label className="grid gap-1 font-semibold">
-              Categoria
-              <select className={field} defaultValue="">
-                <option value="" disabled>
-                  Selecione uma categoria
-                </option>
-                {Object.keys(categories).map((category) => (
-                  <option key={category}>{category}</option>
-                ))}
-              </select>
-            </label>
-            <label className="grid gap-1 font-semibold">
-              Data
-              <span className="relative">
-                <Icon
-                  name="calendar"
-                  className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
-                />
-                <input placeholder="dd/mm/aaaa" className={field + " pl-10"} />
-              </span>
-            </label>
-            <label className="grid gap-1 sm:col-span-2">
-              <span>
-                <strong className="font-semibold">Observação</strong> (opcional)
-              </span>
-              <textarea
-                rows={2}
-                placeholder="Adicione uma observação..."
-                className={field + " min-h-18"}
-              />
-            </label>
-          </div>
+              </label>
+            </fieldset>
           </form>
           <div className="mt-5 flex flex-wrap gap-4">
-            <button type="button" className={primary + " px-7"}>
-              <Icon name="save" /> Salvar
+            <button type="submit" form="expense-form" disabled={saving} className={primary + " px-7"}>
+              <Icon name="save" /> {saving ? "Salvando..." : "Salvar"}
             </button>
-            <button type="button" onClick={handleCancel} className="rounded-lg bg-slate-100 px-8 py-2 font-semibold">
+            <button
+                type="button"
+                onClick={handleCancel}
+                disabled={saving}
+                className="rounded-lg bg-slate-100 px-8 py-2 font-semibold"
+            >
               Cancelar
             </button>
           </div>
+          {saveError && <p role="alert" className="mt-3 text-sm text-red-700">{saveError}</p>}
         </section>
 
         <section aria-labelledby="category-totals" className={panel + " flex flex-col p-5"}>

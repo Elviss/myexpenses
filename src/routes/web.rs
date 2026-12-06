@@ -8,6 +8,7 @@ pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
 
     route.get("/expenses", expenses::show);
+    route.post("/expenses", expenses::store);
 
     route
         .fallback(async || laravel::abort(404))
