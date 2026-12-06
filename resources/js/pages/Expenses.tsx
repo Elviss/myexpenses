@@ -36,22 +36,6 @@ function Icon({
   );
 }
 
-const categories = {
-  Alimentação: { total: "420,00", dot: "bg-emerald-400", badge: "bg-green-100 text-green-900" },
-  Moradia: { total: "900,00", dot: "bg-blue-500", badge: "bg-blue-100 text-blue-950" },
-  Transporte: { total: "180,00", dot: "bg-yellow-400", badge: "bg-amber-100 text-amber-950" },
-  Lazer: { total: "120,00", dot: "bg-violet-500", badge: "bg-purple-100 text-purple-950" },
-  Outros: { total: "222,90", dot: "bg-slate-400", badge: "bg-slate-100 text-slate-900" },
-};
-
-// const expenses = [
-//   ["Mercado", "Alimentação", "10/01/2025", "420,00"],
-//   ["Aluguel", "Moradia", "05/01/2025", "900,00"],
-//   ["Uber", "Transporte", "12/01/2025", "180,00"],
-//   ["Restaurante", "Alimentação", "15/01/2025", "120,00"],
-//   ["Cinema", "Lazer", "20/01/2025", "120,00"],
-// ] as const;
-
 const panel = "rounded-2xl border border-slate-200 bg-white shadow-md shadow-slate-200/60";
 const field =
   "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-normal placeholder:text-slate-500";
@@ -66,7 +50,7 @@ interface Expense {
   amount: string;
 }
 
-const categoryStyles = new Map(Object.entries(categories));
+
 
 interface Props {
   expenses: Expense[],
@@ -96,6 +80,8 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
     Lazer: { total: `${total_by_category['Lazer'] ?? "0"}`, dot: "bg-violet-500", badge: "bg-purple-100 text-purple-950" },
     Outros: { total: `${total_by_category['Outros'] ?? "0"}`, dot: "bg-slate-400", badge: "bg-slate-100 text-slate-900" },
   };
+
+  const categoryStyles = new Map(Object.entries(categories));
 
   const totalAmountMonth = Object.values(categories)
       .reduce(
