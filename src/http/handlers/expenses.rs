@@ -11,6 +11,7 @@ pub async fn show() -> laravel::Result<Page> {
         ).sum::<Decimal>();
 
     let quantity = &expenses.len();
+    let quantity = expenses.len();
 
     let highest_category = &expenses.iter()
         .max_by_key(|expense| expense.get_amount())
