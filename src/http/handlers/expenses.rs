@@ -10,5 +10,12 @@ pub async fn show() -> laravel::Result<Page> {
         ).sum::<Decimal>();
     let quantity = expenses.len();
 
-    Ok(inertia::render("Expenses", props! { expenses => expenses, total_amount => total_amount, quantity => quantity }))
+    Ok(inertia::render(
+        "Expenses",
+        props! {
+            expenses => expenses,
+            total_amount => total_amount,
+            quantity => quantity
+        }
+    ))
 }
