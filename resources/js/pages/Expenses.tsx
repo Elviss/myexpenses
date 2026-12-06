@@ -1,3 +1,5 @@
+import { useRef } from "react";
+
 const iconPaths = {
   wallet:
     "M3 8l12-4 2 4M5 8h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Zm16 5h-5v4h5",
@@ -66,6 +68,7 @@ const formatted_currency = (value: string|number) => new Intl.NumberFormat('pt-B
 }).format(Number(value));
 
 export default function Expenses({ expenses, total_amount, quantity, highest_category, total_by_category }: Props) {
+  const expenseForm = useRef<HTMLFormElement>(null);
 
   const summary = [
     { label: "Total do mês", value: `R$ ${formatted_currency(total_amount)}`, icon: "wallet" },
@@ -88,6 +91,10 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
           (acc, category) => acc + Number(category.total)
           , 0
       );
+
+  function handleCancel() {
+    expenseForm.current?.reset();
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
@@ -142,6 +149,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
           <h2 id="expense-editor" className="mb-3 text-2xl font-extrabold tracking-tight">
             Adicionar / Editar despesa
           </h2>
+          <form action="#" id="expense-form" ref={expenseForm}>
           <div className="grid gap-x-6 gap-y-4 sm:grid-cols-[1.35fr_1fr]">
             <label className="grid gap-1 font-semibold">
               Descrição
@@ -192,11 +200,12 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
               />
             </label>
           </div>
+          </form>
           <div className="mt-5 flex flex-wrap gap-4">
             <button type="button" className={primary + " px-7"}>
               <Icon name="save" /> Salvar
             </button>
-            <button type="button" className="rounded-lg bg-slate-100 px-8 py-2 font-semibold">
+            <button type="button" onClick={handleCancel} className="rounded-lg bg-slate-100 px-8 py-2 font-semibold">
               Cancelar
             </button>
           </div>
