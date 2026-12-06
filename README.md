@@ -1,34 +1,52 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ExpenseLog
 
-## About Laravel
+Aplicação web para registrar e acompanhar despesas em reais. O painel permite cadastrar despesas com descrição, valor, categoria e data, consultar os registros e excluir lançamentos. O resumo mostra o total registrado, a quantidade de despesas, a categoria com maior gasto e os totais por categoria.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+![Painel do ExpenseLog com formulário de cadastro, resumo por categoria e lista de despesas](resources/images/img.png)
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Tecnologias
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Rust e Laravel for Rust no backend
+- PostgreSQL para persistência
+- Inertia, React, TypeScript e Tailwind CSS na interface
+- Vite Plus para desenvolvimento e build do frontend
 
-## Learning Laravel
+## Desenvolvimento local
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+Tenha a CLI do Laravel for Rust (`laravel`), Rust 1.99 ou superior, PostgreSQL em execução e uma versão do Node.js compatível com o projeto (22 a partir da 22.18, 24 a partir da 24.11, ou 26 ou superior). [Guia de instalação do Laravel for Rust](https://laravel.com/rust/docs/installation)
 
-## Code of Conduct
+Na primeira configuração, copie o arquivo de exemplo.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```sh
+cp .env.example .env
+```
 
-## Security Vulnerabilities
+No `.env`, ajuste `DATABASE_URL` para apontar para um banco PostgreSQL existente ao qual você tenha acesso. Em seguida, gere a chave da aplicação, aplique as migrações e inicie o ambiente de desenvolvimento.
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+```sh
+laravel key:generate
+laravel migrate
+npm ci
+laravel dev
+```
 
-## License
+O comando `laravel dev` inicia o servidor Rust, o worker de filas e o Vite. Abra o painel de despesas em [http://localhost:8000/expenses](http://localhost:8000/expenses).
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Comandos da CLI
+
+- `laravel route:list` lista as rotas registradas e seus métodos HTTP.
+- `laravel list` mostra os comandos disponíveis na aplicação.
+
+## Verificações
+
+```sh
+cargo test
+cargo clippy --all-targets
+npm run types:check
+npm run check
+npm run build
+```
+
+## Licença
+
+[MIT](LICENSE.md)
