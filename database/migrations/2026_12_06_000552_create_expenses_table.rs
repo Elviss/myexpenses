@@ -5,7 +5,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
         .create("expenses", |table| {
             table.id();
             table.string("description");
-            table.string("amount");
+            table.decimal("amount", 10, 2);
             table.string("category");
             table.date("expense_date");
             table.timestamps();
