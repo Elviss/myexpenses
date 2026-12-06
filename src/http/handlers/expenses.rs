@@ -64,3 +64,9 @@ pub async fn store(Valid(form): Valid<StoreExpense>) -> laravel::Result<StatusCo
 
     Ok(StatusCode::CREATED)
 }
+
+pub async fn destroy(expense: Expense) -> laravel::Result<StatusCode> {
+    expense.delete().await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}

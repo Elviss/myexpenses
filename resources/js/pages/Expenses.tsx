@@ -132,6 +132,15 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
     setSaveError("");
   }
 
+  function deleteExpense(id: number) {
+    fetch(`/expenses/${id}`, {
+      method: "DELETE",
+    })
+    .then(() => {
+      window.location.reload();
+    });
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -366,6 +375,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                           type="button"
                           aria-label={"Excluir " + description}
                           className="rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-red-600"
+                          onClick={() => deleteExpense(id)}
                         >
                           <Icon name="trash" className="size-4" />
                         </button>
