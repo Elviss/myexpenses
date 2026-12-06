@@ -11,7 +11,7 @@ pub struct Expense {
     pub category: String,
     pub expense_date: Date,
     pub created_at: Timestamp,
-    pub updated_at: Timestamp,
+    pub updated_at: Option<Timestamp>,
 }
 
 #[factory(Expense)]
@@ -25,5 +25,11 @@ impl ExpenseFactory {
             category: fake.word(),
             expense_date: laravel::now().date(),
         })
+    }
+}
+
+impl Expense {
+    pub(crate) fn get_total_amount(&self) -> &Decimal {
+        &self.amount
     }
 }
