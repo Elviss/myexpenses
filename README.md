@@ -1,5 +1,7 @@
 # ExpenseLog
 
+[Read in English](README.en.md)
+
 Aplicação web para registrar e acompanhar despesas em reais. Cadastre, edite e exclua lançamentos com descrição, valor, categoria, data e observação opcional. Busque por descrição e filtre a lista por categoria e data. O painel mostra o total registrado, a quantidade de despesas, a categoria com maior gasto e os totais por categoria.
 
 ## Telas de exemplo
