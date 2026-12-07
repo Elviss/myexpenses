@@ -1,8 +1,16 @@
 # ExpenseLog
 
-Aplicação web para registrar e acompanhar despesas em reais. O painel permite cadastrar despesas com descrição, valor, categoria e data, consultar os registros e excluir lançamentos. O resumo mostra o total registrado, a quantidade de despesas, a categoria com maior gasto e os totais por categoria.
+Aplicação web para registrar e acompanhar despesas em reais. Cadastre, edite e exclua lançamentos com descrição, valor, categoria, data e observação opcional. Busque por descrição e filtre a lista por categoria e data. O painel mostra o total registrado, a quantidade de despesas, a categoria com maior gasto e os totais por categoria.
 
-![Painel do ExpenseLog com formulário de cadastro, resumo por categoria e lista de despesas](resources/images/img.png)
+## Telas de exemplo
+
+### Painel de despesas
+
+![Painel completo do ExpenseLog com indicadores, filtros, lista de despesas e resumo por categoria](resources/images/expense-dashboard.png)
+
+### Cadastro de despesa
+
+![Painel do ExpenseLog com o modal Nova despesa aberto e os campos do formulário de cadastro](resources/images/expense-modal.png)
 
 ## Tecnologias
 

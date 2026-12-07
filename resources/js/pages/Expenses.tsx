@@ -475,7 +475,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                                                 role="cell"
                                                 className="font-bold tabular-nums max-[834px]:wrap-anywhere min-[834px]:px-3 min-[834px]:py-2 min-[834px]:whitespace-nowrap"
                                             >
-                                                R$ {amount}
+                                                R$ {formatted_currency(amount)}
                                             </td>
                                             <td role="cell" className="min-[834px]:px-3 min-[834px]:py-1.5">
                                                 <div className="flex justify-end gap-2 min-[834px]:justify-center">
