@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use laravel::http::StatusCode;
 use laravel::inertia::{self, Page, props};
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::numeric::Decimal;
 use laravel::time::civil::Date;
 use laravel::validation::Valid;
@@ -18,6 +18,7 @@ pub struct StoreExpense {
     category: String,
     #[validate(required)]
     expense_date: Date,
+    notes: Option<String>,
 }
 
 pub async fn show() -> laravel::Result<Page> {
@@ -63,6 +64,15 @@ pub async fn store(Valid(form): Valid<StoreExpense>) -> laravel::Result<StatusCo
     create!(Expense { ..form }).await?;
 
     Ok(StatusCode::CREATED)
+}
+
+pub async fn update(
+    mut expense: Expense,
+    Valid(form): Valid<StoreExpense>,
+) -> laravel::Result<StatusCode> {
+    update!(expense { ..form }).await?;
+
+    Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn destroy(expense: Expense) -> laravel::Result<StatusCode> {

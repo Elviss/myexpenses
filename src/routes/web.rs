@@ -9,6 +9,7 @@ pub fn routes(route: &mut Router) {
 
     route.get("/expenses", expenses::show);
     route.post("/expenses", expenses::store);
+    route.patch("/expenses/edit/{expense}", expenses::update);
     route.delete("/expenses/{expense}", expenses::destroy);
 
     route

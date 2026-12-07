@@ -10,6 +10,7 @@ pub struct Expense {
     pub amount: Decimal,
     pub category: String,
     pub expense_date: Date,
+    pub notes: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Option<Timestamp>,
 }
@@ -24,6 +25,7 @@ impl ExpenseFactory {
             amount: fake.decimal(1..=1000, 2),
             category: fake.word(),
             expense_date: laravel::now().date(),
+            notes: Some(fake.sentence()),
         })
     }
 }
