@@ -8,6 +8,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.decimal("amount", 10, 2);
             table.string("category");
             table.date("expense_date");
+            table.string("notes").nullable();
             table.timestamps();
         })
         .await
