@@ -1,4 +1,6 @@
+import { router } from '@inertiajs/react';
 import { type FormEvent, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 const iconPaths = {
     wallet: 'M3 8l12-4 2 4M5 8h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Zm16 5h-5v4h5',
@@ -64,15 +66,18 @@ function normalizeSearch(value: string) {
 }
 
 export default function Expenses({ expenses, total_amount, quantity, highest_category, total_by_category }: Props) {
+    const expenseDialog = useRef<HTMLDialogElement>(null);
+    const [expenseDate, setExpenseDate] = useState('');
     const expenseForm = useRef<HTMLFormElement>(null);
     const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState('');
     const [filters, setFilters] = useState({ search: '', category: '', date: '' });
 
+    const search = normalizeSearch(filters.search);
     const filteredExpenses = expenses.filter(
         (expense) =>
-            (!filters.search || normalizeSearch(expense.description).includes(filters.search)) &&
+            normalizeSearch(expense.description).includes(search) &&
             (!filters.category || expense.category === filters.category) &&
             (!filters.date || expense.expense_date === filters.date),
     );
@@ -81,7 +86,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
         setFilters({
-            search: normalizeSearch(String(fields.get('search') ?? '')),
+            search: String(fields.get('search') ?? ''),
             category: String(fields.get('category') ?? ''),
             date: String(fields.get('date') ?? ''),
         });
@@ -164,8 +169,8 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                 return;
             }
 
-            form.reset();
-            window.location.reload();
+            handleCancel();
+            router.reload();
         } catch {
             setSaveError('Falha na conexão ao salvar a despesa.');
         } finally {
@@ -174,16 +179,17 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
     }
 
     function handleCancel() {
-        expenseForm.current?.reset();
-        setEditingExpense(null);
-        setSaveError('');
+        expenseDialog.current?.close();
     }
 
-    function handleEdit(expense: Expense) {
+    function openExpenseForm(expense: Expense | null) {
         expenseForm.current?.reset();
-        setEditingExpense(expense);
-        setSaveError('');
-        expenseForm.current?.parentElement?.scrollIntoView({ block: 'start' });
+        flushSync(() => {
+            setEditingExpense(expense);
+            setExpenseDate(expense?.expense_date ?? new Date().toLocaleDateString('sv-SE'));
+            setSaveError('');
+        });
+        expenseDialog.current?.showModal();
     }
 
     function deleteExpense(id: number) {
@@ -209,23 +215,14 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                             <p className="text-slate-600">Controle simples de despesas</p>
                         </div>
                     </div>
-                    <div className="grid w-full gap-3 min-[480px]:grid-cols-[minmax(0,1fr)_auto] min-[834px]:w-auto">
-                        <div className="relative min-w-0 min-[834px]:w-64 xl:w-80">
-                            <Icon
-                                name="search"
-                                className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
-                            />
-                            <input
-                                type="search"
-                                aria-label="Buscar despesa no cabeçalho"
-                                placeholder="Buscar despesa..."
-                                className={field + ' pl-10'}
-                            />
-                        </div>
-                        <button type="button" className={primary} onClick={handleCancel} disabled={saving}>
-                            <Icon name="plus" /> Nova despesa
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        className={primary + ' w-full min-[480px]:w-auto'}
+                        onClick={() => openExpenseForm(null)}
+                        disabled={saving}
+                    >
+                        <Icon name="plus" /> Nova despesa
+                    </button>
                 </div>
             </header>
 
@@ -250,7 +247,14 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                     ))}
                 </dl>
 
-                <section aria-labelledby="expense-editor" className={panel + ' p-4 min-[834px]:p-6 lg:col-span-2'}>
+                <dialog
+                    ref={expenseDialog}
+                    aria-labelledby="expense-editor"
+                    onCancel={(event) => {
+                        if (saving) event.preventDefault();
+                    }}
+                    className={panel + ' fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl p-4 text-slate-900 backdrop:bg-slate-900/50 min-[834px]:p-6'}
+                >
                     <h2 id="expense-editor" className="mb-3 text-2xl font-extrabold tracking-tight">
                         {editingExpense ? 'Editar despesa' : 'Adicionar despesa'}
                     </h2>
@@ -263,6 +267,8 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                                 Descrição
                                 <input
                                     name="description"
+                                    required
+                                    maxLength={255}
                                     defaultValue={editingExpense?.description}
                                     className={field}
                                     placeholder="Ex.: Mercado, Uber..."
@@ -276,6 +282,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                                     </span>
                                     <input
                                         name="amount"
+                                        required
                                         defaultValue={editingExpense ? formatted_currency(editingExpense.amount) : ''}
                                         inputMode="numeric"
                                         onChange={({ currentTarget }) => {
@@ -291,7 +298,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                             </label>
                             <label className="grid min-w-0 grid-cols-1 gap-1 font-semibold">
                                 Categoria
-                                <select name="category" className={field} defaultValue={editingExpense?.category ?? ''}>
+                                <select name="category" required className={field} defaultValue={editingExpense?.category ?? ''}>
                                     <option value="" disabled>
                                         Selecione uma categoria
                                     </option>
@@ -313,7 +320,9 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                                     <input
                                         type="date"
                                         name="expense_date"
-                                        defaultValue={editingExpense?.expense_date}
+                                        required
+                                        value={expenseDate}
+                                        onChange={(event) => setExpenseDate(event.target.value)}
                                         placeholder="dd/mm/aaaa"
                                         className={field + ' pl-10'}
                                     />
@@ -351,33 +360,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                             {saveError}
                         </p>
                     )}
-                </section>
-
-                <section aria-labelledby="category-totals" className={panel + ' flex flex-col p-4 min-[834px]:p-5'}>
-                    <h2 id="category-totals" className="mb-4 text-2xl font-extrabold tracking-tight">
-                        Totais por categoria
-                    </h2>
-                    <dl className="divide-y divide-slate-200">
-                        {Object.entries(categories).map(([category, { total, dot }]) => (
-                            <div
-                                key={category}
-                                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 py-3"
-                            >
-                                <dt className="flex items-center gap-2 min-[834px]:gap-4">
-                                    <span className={'size-5 shrink-0 rounded-full ' + dot} />
-                                    {category}
-                                </dt>
-                                <dd className="whitespace-nowrap tabular-nums">R$ {formatted_currency(total)}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                    <dl className="mt-auto border-t border-slate-300 pt-4">
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl bg-blue-100 px-4 py-3 text-lg font-bold text-blue-950">
-                            <dt>Total do mês</dt>
-                            <dd className="text-blue-700">R$ {formatted_currency(totalAmountMonth)}</dd>
-                        </div>
-                    </dl>
-                </section>
+                </dialog>
 
                 <section
                     aria-labelledby="expense-list"
@@ -398,8 +381,13 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                             <input
                                 type="search"
                                 name="search"
+                                value={filters.search}
+                                onChange={(event) => {
+                                    const search = event.target.value;
+                                    setFilters((current) => ({ ...current, search }));
+                                }}
                                 aria-label="Buscar na lista de despesas"
-                                placeholder="Buscar despesa"
+                                placeholder="Buscar por descrição"
                                 className={field + ' pl-10'}
                             />
                         </div>
@@ -493,7 +481,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                                                     <button
                                                         type="button"
                                                         aria-label={'Editar ' + description}
-                                                        onClick={() => handleEdit(expense)}
+                                                        onClick={() => openExpenseForm(expense)}
                                                         disabled={saving}
                                                         className="rounded-lg border border-blue-200 bg-blue-50 grid place-items-center px-2 py-1 text-blue-700 max-[834px]:size-11"
                                                     >
@@ -515,6 +503,32 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                             </tbody>
                         </table>
                     </div>
+                </section>
+
+                <section aria-labelledby="category-totals" className={panel + ' flex flex-col p-4 min-[834px]:p-5'}>
+                    <h2 id="category-totals" className="mb-4 text-2xl font-extrabold tracking-tight">
+                        Totais por categoria
+                    </h2>
+                    <dl className="divide-y divide-slate-200">
+                        {Object.entries(categories).map(([category, { total, dot }]) => (
+                            <div
+                                key={category}
+                                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 py-3"
+                            >
+                                <dt className="flex items-center gap-2 min-[834px]:gap-4">
+                                    <span className={'size-5 shrink-0 rounded-full ' + dot} />
+                                    {category}
+                                </dt>
+                                <dd className="whitespace-nowrap tabular-nums">R$ {formatted_currency(total)}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <dl className="mt-auto border-t border-slate-300 pt-4">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl bg-blue-100 px-4 py-3 text-lg font-bold text-blue-950">
+                            <dt>Total do mês</dt>
+                            <dd className="text-blue-700">R$ {formatted_currency(totalAmountMonth)}</dd>
+                        </div>
+                    </dl>
                 </section>
             </main>
         </div>
