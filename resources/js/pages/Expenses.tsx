@@ -68,11 +68,33 @@ const formatted_currency = (value: string|number) => new Intl.NumberFormat('pt-B
   maximumFractionDigits: 2,
 }).format(Number(value));
 
+function normalizeSearch(value: string) {
+  return value.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+
 export default function Expenses({ expenses, total_amount, quantity, highest_category, total_by_category }: Props) {
   const expenseForm = useRef<HTMLFormElement>(null);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [filters, setFilters] = useState({ search: "", category: "", date: "" });
+
+  const filteredExpenses = expenses.filter(
+    (expense) =>
+      (!filters.search || normalizeSearch(expense.description).includes(filters.search)) &&
+      (!filters.category || expense.category === filters.category) &&
+      (!filters.date || expense.expense_date === filters.date),
+  );
+
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    setFilters({
+      search: normalizeSearch(String(fields.get("search") ?? "")),
+      category: String(fields.get("category") ?? ""),
+      date: String(fields.get("date") ?? ""),
+    });
+  }
 
   const summary = [
     { label: "Total do mês", value: `R$ ${formatted_currency(total_amount)}`, icon: "wallet" },
@@ -336,7 +358,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
           <h2 id="expense-list" className="mb-4 text-2xl font-extrabold tracking-tight">
             Lista de despesas
           </h2>
-          <div className="mb-4 grid gap-3 sm:grid-cols-[1.4fr_0.85fr_1fr_auto]">
+          <form onSubmit={applyFilters} className="mb-4 grid gap-3 sm:grid-cols-[1.4fr_0.85fr_1fr_auto]">
             <div className="relative">
               <Icon
                 name="search"
@@ -344,30 +366,23 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
               />
               <input
                 type="search"
+                name="search"
                 aria-label="Buscar na lista de despesas"
                 placeholder="Buscar despesa"
                 className={field + " pl-10"}
               />
             </div>
-            <select aria-label="Filtrar por categoria" defaultValue="" className={field}>
+            <select name="category" aria-label="Filtrar por categoria" defaultValue="" className={field}>
               <option value="">Categoria</option>
               {Object.keys(categories).map((category) => (
                 <option key={category}>{category}</option>
               ))}
             </select>
-            <div className="relative">
-              <Icon
-                name="calendar"
-                className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
-              />
-              <select aria-label="Filtrar por período" className={field + " pl-10"}>
-                <option>Período</option>
-              </select>
-            </div>
-            <button type="button" className={primary}>
+            <input type="date" name="date" aria-label="Filtrar por data" className={field} />
+            <button type="submit" className={primary}>
               <Icon name="filter" /> Filtrar
             </button>
-          </div>
+          </form>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="bg-slate-100">
@@ -390,7 +405,14 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                 </tr>
               </thead>
               <tbody>
-                {expenses.map((expense) => {
+                {filteredExpenses.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-3 py-6 text-center text-slate-500">
+                      Nenhuma despesa encontrada.
+                    </td>
+                  </tr>
+                )}
+                {filteredExpenses.map((expense) => {
                   const { id, description, category, expense_date, amount } = expense;
 
                   return (
