@@ -101,6 +101,16 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
 
+    const amount = String(values.amount)
+                            .replace(/\./g, "")
+                            .replace(",", ".");
+
+    if (!/^\d{1,8}\.\d{2}$/.test(amount) || !/[1-9]/.test(amount)) {
+      setSaveError("Informe um valor entre R$ 0,01 e R$ 99.999.999,99.");
+      return;
+    }
+    values.amount = amount;
+
     setSaving(true);
     setSaveError("");
     try {
@@ -208,7 +218,13 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                   </span>
                   <input
                     name="amount"
-                    inputMode="decimal"
+                    inputMode="numeric"
+                    onChange={({ currentTarget }) => {
+                      const digits = currentTarget.value.replace(/\D/g, "");
+                      const padded = digits.replace(/^0+(?=\d)/, "").padStart(3, "0");
+                      const integer = padded.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                      currentTarget.value = digits ? `${integer},${padded.slice(-2)}` : "";
+                    }}
                     placeholder="0,00"
                     className="min-w-0 flex-1 rounded-r-lg px-3 py-2 text-sm font-normal"
                   />
