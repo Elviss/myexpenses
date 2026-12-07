@@ -34,7 +34,5 @@ impl Expense {
     pub(crate) fn get_amount(&self) -> &Decimal {
         &self.amount
     }
-    pub(crate) fn get_category(&self) -> &String {
-        &self.category
-    }
+
 }
