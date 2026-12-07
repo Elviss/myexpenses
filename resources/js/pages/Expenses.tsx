@@ -50,6 +50,7 @@ interface Expense {
   category: string;
   expense_date: string;
   amount: string;
+  notes?: string | null;
 }
 
 
@@ -69,6 +70,7 @@ const formatted_currency = (value: string|number) => new Intl.NumberFormat('pt-B
 
 export default function Expenses({ expenses, total_amount, quantity, highest_category, total_by_category }: Props) {
   const expenseForm = useRef<HTMLFormElement>(null);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
@@ -111,11 +113,13 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
     }
     values.amount = amount;
 
+    const URL = editingExpense ? `/expenses/edit/${editingExpense.id}` : "/expenses";
+
     setSaving(true);
     setSaveError("");
     try {
-      const response = await fetch("/expenses", {
-        method: "POST",
+      const response = await fetch(URL, {
+        method: editingExpense ? "PATCH" : "POST",
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
@@ -139,7 +143,15 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
 
   function handleCancel() {
     expenseForm.current?.reset();
+    setEditingExpense(null);
     setSaveError("");
+  }
+
+  function handleEdit(expense: Expense) {
+    expenseForm.current?.reset();
+    setEditingExpense(expense);
+    setSaveError("");
+    expenseForm.current?.parentElement?.scrollIntoView({ block: "start" });
   }
 
   function deleteExpense(id: number) {
@@ -177,7 +189,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                   className={field + " pl-10"}
               />
             </div>
-            <button type="button" className={primary}>
+            <button type="button" className={primary} onClick={handleCancel} disabled={saving}>
               <Icon name="plus" /> Nova despesa
             </button>
           </div>
@@ -202,13 +214,18 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
 
         <section aria-labelledby="expense-editor" className={panel + " p-6 lg:col-span-2"}>
           <h2 id="expense-editor" className="mb-3 text-2xl font-extrabold tracking-tight">
-            Adicionar / Editar despesa
+            {editingExpense ? "Editar despesa" : "Adicionar despesa"}
           </h2>
-          <form id="expense-form" ref={expenseForm} onSubmit={handleSave}>
+          <form key={editingExpense?.id} id="expense-form" ref={expenseForm} onSubmit={handleSave}>
             <fieldset disabled={saving} className="grid gap-x-6 gap-y-4 sm:grid-cols-[1.35fr_1fr]">
               <label className="grid gap-1 font-semibold">
                 Descrição
-                <input name="description" className={field} placeholder="Ex.: Mercado, Uber..." />
+                <input
+                    name="description"
+                    defaultValue={editingExpense?.description}
+                    className={field}
+                    placeholder="Ex.: Mercado, Uber..."
+                />
               </label>
               <label className="grid gap-1 font-semibold">
                 Valor
@@ -218,6 +235,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                   </span>
                   <input
                     name="amount"
+                    defaultValue={editingExpense ? formatted_currency(editingExpense.amount) : ""}
                     inputMode="numeric"
                     onChange={({ currentTarget }) => {
                       const digits = currentTarget.value.replace(/\D/g, "");
@@ -232,10 +250,13 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
               </label>
               <label className="grid gap-1 font-semibold">
                 Categoria
-                <select name="category" className={field} defaultValue="">
+                <select name="category" className={field} defaultValue={editingExpense?.category ?? ""}>
                   <option value="" disabled>
                     Selecione uma categoria
                   </option>
+                  {editingExpense && !categoryStyles.has(editingExpense.category) && (
+                    <option>{editingExpense.category}</option>
+                  )}
                   {Object.keys(categories).map((category) => (
                     <option key={category}>{category}</option>
                   ))}
@@ -248,7 +269,13 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                     name="calendar"
                     className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500"
                   />
-                  <input type="date" name="expense_date" placeholder="dd/mm/aaaa" className={field + " pl-10"} />
+                  <input
+                      type="date"
+                      name="expense_date"
+                      defaultValue={editingExpense?.expense_date}
+                      placeholder="dd/mm/aaaa"
+                      className={field + " pl-10"}
+                  />
                 </span>
               </label>
               <label className="grid gap-1 sm:col-span-2">
@@ -257,6 +284,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                 </span>
                 <textarea
                   name="notes"
+                  defaultValue={editingExpense?.notes ?? ""}
                   rows={2}
                   placeholder="Adicione uma observação..."
                   className={field + " min-h-18"}
@@ -361,44 +389,50 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                 </tr>
               </thead>
               <tbody>
-                {expenses.map(({ id, description, category, expense_date, amount }) => (
-                  <tr key={id} className="border-b border-slate-200">
-                    <td className="px-3 py-2">{description}</td>
-                    <td className="px-3 py-2">
-                      <span
-                        className={
-                          "rounded-full px-4 py-1 text-xs font-medium " +
-                          (categoryStyles.get(category)?.badge ?? categories.Outros.badge)
-                        }
-                      >
-                        {category}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 tabular-nums">{expense_date}</td>
-                    <td className="px-3 py-2 font-bold whitespace-nowrap tabular-nums">
-                      R$ {amount}
-                    </td>
-                    <td className="px-3 py-1.5">
-                      <div className="flex justify-center gap-2">
-                        <button
-                          type="button"
-                          aria-label={"Editar " + description}
-                          className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-blue-700"
+                {expenses.map((expense) => {
+                  const { id, description, category, expense_date, amount } = expense;
+
+                  return (
+                    <tr key={id} className="border-b border-slate-200">
+                      <td className="px-3 py-2">{description}</td>
+                      <td className="px-3 py-2">
+                        <span
+                          className={
+                            "rounded-full px-4 py-1 text-xs font-medium " +
+                            (categoryStyles.get(category)?.badge ?? categories.Outros.badge)
+                          }
                         >
-                          <Icon name="edit" className="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={"Excluir " + description}
-                          className="rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-red-600"
-                          onClick={() => deleteExpense(id)}
-                        >
-                          <Icon name="trash" className="size-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {category}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 tabular-nums">{expense_date}</td>
+                      <td className="px-3 py-2 font-bold whitespace-nowrap tabular-nums">
+                        R$ {amount}
+                      </td>
+                      <td className="px-3 py-1.5">
+                        <div className="flex justify-center gap-2">
+                          <button
+                            type="button"
+                            aria-label={"Editar " + description}
+                            onClick={() => handleEdit(expense)}
+                            disabled={saving}
+                            className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-blue-700"
+                          >
+                            <Icon name="edit" className="size-4" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={"Excluir " + description}
+                            className="rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-red-600"
+                            onClick={() => deleteExpense(id)}
+                          >
+                            <Icon name="trash" className="size-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
