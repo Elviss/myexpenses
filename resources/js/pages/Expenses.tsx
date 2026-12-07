@@ -441,6 +441,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                                 )}
                                 {filteredExpenses.map((expense) => {
                                     const { id, description, category, expense_date, amount } = expense;
+                                    const [year, month, day] = expense_date.split('-');
 
                                     return (
                                         <tr
@@ -468,7 +469,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
                                                 role="cell"
                                                 className="tabular-nums max-[834px]:text-right min-[834px]:px-3 min-[834px]:py-2"
                                             >
-                                                {expense_date}
+                                                <time dateTime={expense_date}>{`${day}/${month}/${year}`}</time>
                                             </td>
                                             <td
                                                 role="cell"
