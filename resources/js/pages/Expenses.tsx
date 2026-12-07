@@ -85,6 +85,7 @@ export default function Expenses({ expenses, total_amount, quantity, highest_cat
     Moradia: { total: `${total_by_category['Moradia'] ?? "0"}`, dot: "bg-blue-500", badge: "bg-blue-100 text-blue-950" },
     Transporte: { total: `${total_by_category['Transporte'] ?? "0"}`, dot: "bg-yellow-400", badge: "bg-amber-100 text-amber-950" },
     Lazer: { total: `${total_by_category['Lazer'] ?? "0"}`, dot: "bg-violet-500", badge: "bg-purple-100 text-purple-950" },
+    "Saúde" : { total: `${total_by_category['Saúde'] ?? "0"}`, dot: "bg-lime-500", badge: "bg-lime-100 text-lime-950" },
     Outros: { total: `${total_by_category['Outros'] ?? "0"}`, dot: "bg-slate-400", badge: "bg-slate-100 text-slate-900" },
   };
 

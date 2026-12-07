@@ -14,7 +14,7 @@ pub struct StoreExpense {
     description: String,
     #[validate(required)]
     amount: Decimal,
-    #[validate(required, one_of("Alimentação", "Transporte", "Moradia", "Lazer", "Outros"))]
+    #[validate(required, one_of("Alimentação", "Transporte", "Moradia", "Lazer", "Saúde", "Outros"))]
     category: String,
     #[validate(required)]
     expense_date: Date,
